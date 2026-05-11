@@ -1,0 +1,2934 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Canvara — Kartu Akses NFT Seni</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* ── RESET & ROOT ─────────────────────────────────────────── */
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      :root {
+        --teal-50: #e1f5ee;
+        --teal-200: #5dcaa5;
+        --teal-400: #1d9e75;
+        --teal-600: #0f6e56;
+        --teal-800: #085041;
+
+        --bg-base: #0a0a0a;
+        --bg-surface: #111111;
+        --bg-raised: #1a1a1a;
+        --bg-overlay: #222222;
+
+        --border: rgba(255, 255, 255, 0.07);
+        --border-mid: rgba(255, 255, 255, 0.12);
+
+        --text-primary: #ffffff;
+        --text-secondary: #9ca3af;
+        --text-muted: #4b5563;
+
+        --radius-sm: 6px;
+        --radius-md: 10px;
+        --radius-lg: 14px;
+        --radius-xl: 20px;
+
+        --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.4);
+        --shadow-glow: 0 0 32px rgba(29, 158, 117, 0.15);
+        --transition: all 0.2s ease;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        font-family:
+          "Inter",
+          -apple-system,
+          sans-serif;
+        background: var(--bg-base);
+        color: var(--text-primary);
+        min-height: 100vh;
+        font-size: 15px;
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      a {
+        text-decoration: none;
+        color: inherit;
+      }
+      img {
+        max-width: 100%;
+        display: block;
+      }
+      button {
+        font-family: inherit;
+        cursor: pointer;
+        border: none;
+        outline: none;
+      }
+      input,
+      textarea,
+      select {
+        font-family: inherit;
+        outline: none;
+      }
+      ul {
+        list-style: none;
+      }
+
+      /* ── TYPOGRAPHY ───────────────────────────────────────────── */
+      h1 {
+        font-size: clamp(28px, 5vw, 48px);
+        font-weight: 600;
+        line-height: 1.2;
+      }
+      h2 {
+        font-size: clamp(20px, 3vw, 28px);
+        font-weight: 600;
+        line-height: 1.3;
+      }
+      h3 {
+        font-size: 18px;
+        font-weight: 500;
+      }
+      h4 {
+        font-size: 15px;
+        font-weight: 500;
+      }
+
+      /* ── LAYOUT ───────────────────────────────────────────────── */
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 24px;
+      }
+      .container-sm {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 0 24px;
+      }
+      .container-xs {
+        max-width: 680px;
+        margin: 0 auto;
+        padding: 0 24px;
+      }
+      .page-wrapper {
+        padding-top: 60px;
+        min-height: 100vh;
+      }
+
+      /* ── NAVBAR ───────────────────────────────────────────────── */
+      .navbar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 1000;
+        height: 60px;
+        background: rgba(10, 10, 10, 0.92);
+        backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+      }
+      .navbar-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 24px;
+      }
+      .navbar-logo {
+        font-size: 20px;
+        font-weight: 700;
+        letter-spacing: -0.5px;
+      }
+      .navbar-logo span {
+        color: var(--teal-400);
+      }
+      .navbar-links {
+        display: flex;
+        gap: 28px;
+      }
+      .navbar-links a {
+        font-size: 14px;
+        color: var(--text-secondary);
+        transition: var(--transition);
+        position: relative;
+        cursor: pointer;
+      }
+      .navbar-links a:hover,
+      .navbar-links a.active {
+        color: var(--text-primary);
+      }
+      .navbar-links a.active::after {
+        content: "";
+        position: absolute;
+        bottom: -4px;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: var(--teal-400);
+        border-radius: 2px;
+      }
+      .navbar-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .wallet-btn {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: var(--teal-400);
+        color: #fff;
+        padding: 8px 16px;
+        border-radius: var(--radius-md);
+        font-size: 13px;
+        font-weight: 500;
+        transition: var(--transition);
+        cursor: pointer;
+        border: none;
+      }
+      .wallet-btn:hover {
+        background: var(--teal-600);
+      }
+      .wallet-btn.connected {
+        background: var(--bg-raised);
+        color: var(--text-primary);
+        border: 1px solid var(--border-mid);
+      }
+      .wallet-btn .dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--teal-400);
+        animation: pulse 2s infinite;
+      }
+
+      /* ── BUTTONS ──────────────────────────────────────────────── */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 10px 20px;
+        border-radius: var(--radius-md);
+        font-size: 14px;
+        font-weight: 500;
+        transition: var(--transition);
+        cursor: pointer;
+        border: none;
+        white-space: nowrap;
+      }
+      .btn-primary {
+        background: var(--teal-400);
+        color: #fff;
+      }
+      .btn-primary:hover {
+        background: var(--teal-600);
+        transform: translateY(-1px);
+        box-shadow: var(--shadow-glow);
+      }
+      .btn-outline {
+        background: transparent;
+        color: var(--text-primary);
+        border: 1px solid var(--border-mid);
+      }
+      .btn-outline:hover {
+        border-color: rgba(255, 255, 255, 0.25);
+        background: var(--bg-raised);
+      }
+      .btn-ghost {
+        background: var(--bg-raised);
+        color: var(--text-secondary);
+      }
+      .btn-ghost:hover {
+        color: var(--text-primary);
+        background: var(--bg-overlay);
+      }
+      .btn-sm {
+        padding: 7px 14px;
+        font-size: 13px;
+      }
+      .btn-lg {
+        padding: 14px 28px;
+        font-size: 15px;
+      }
+      .btn-full {
+        width: 100%;
+      }
+      .btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+        transform: none !important;
+      }
+
+      /* ── CARDS ────────────────────────────────────────────────── */
+      .card {
+        background: var(--bg-surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        transition: var(--transition);
+      }
+      .card:hover {
+        border-color: var(--border-mid);
+      }
+      .card-hover:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-card), var(--shadow-glow);
+      }
+
+      /* ── FORMS ────────────────────────────────────────────────── */
+      .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .form-label {
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--text-secondary);
+      }
+      .form-label .req {
+        color: #f87171;
+      }
+      .form-input,
+      .form-textarea,
+      .form-select {
+        background: var(--bg-raised);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        padding: 11px 14px;
+        font-size: 14px;
+        color: var(--text-primary);
+        width: 100%;
+        transition: var(--transition);
+      }
+      .form-input:focus,
+      .form-textarea:focus,
+      .form-select:focus {
+        border-color: rgba(29, 158, 117, 0.5);
+        box-shadow: 0 0 0 3px rgba(29, 158, 117, 0.1);
+      }
+      .form-input::placeholder,
+      .form-textarea::placeholder {
+        color: var(--text-muted);
+      }
+      .form-textarea {
+        resize: vertical;
+        min-height: 100px;
+        line-height: 1.6;
+      }
+      .form-select {
+        appearance: none;
+        cursor: pointer;
+      }
+      .form-hint {
+        font-size: 12px;
+        color: var(--text-muted);
+        margin-top: 4px;
+      }
+
+      /* ── TAGS / BADGES ────────────────────────────────────────── */
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 3px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 500;
+      }
+      .badge-teal {
+        background: rgba(29, 158, 117, 0.12);
+        color: #5dcaa5;
+        border: 1px solid rgba(29, 158, 117, 0.25);
+      }
+      .badge-amber {
+        background: rgba(245, 158, 11, 0.12);
+        color: #fbbf24;
+        border: 1px solid rgba(245, 158, 11, 0.25);
+      }
+      .badge-purple {
+        background: rgba(139, 92, 246, 0.12);
+        color: #a78bfa;
+        border: 1px solid rgba(139, 92, 246, 0.25);
+      }
+      .badge-gray {
+        background: var(--bg-raised);
+        color: var(--text-secondary);
+        border: 1px solid var(--border);
+      }
+      .badge-red {
+        background: rgba(239, 68, 68, 0.12);
+        color: #fca5a5;
+        border: 1px solid rgba(239, 68, 68, 0.25);
+      }
+
+      /* ── GRID SYSTEMS ─────────────────────────────────────────── */
+      .grid-2 {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+      }
+      .grid-3 {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+      }
+      .grid-4 {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 16px;
+      }
+
+      /* ── MODAL ────────────────────────────────────────────────── */
+      .modal-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 2000;
+        background: rgba(0, 0, 0, 0.75);
+        backdrop-filter: blur(4px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.25s ease;
+      }
+      .modal-overlay.active {
+        opacity: 1;
+        pointer-events: all;
+      }
+      .modal {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-mid);
+        border-radius: var(--radius-xl);
+        padding: 32px;
+        width: 100%;
+        max-width: 480px;
+        max-height: 90vh;
+        overflow-y: auto;
+        transform: scale(0.95);
+        transition: transform 0.25s ease;
+      }
+      .modal-overlay.active .modal {
+        transform: scale(1);
+      }
+      .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: start;
+        margin-bottom: 24px;
+      }
+      .modal-close {
+        background: var(--bg-raised);
+        border: 1px solid var(--border);
+        color: var(--text-secondary);
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        font-size: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+      .modal-close:hover {
+        color: var(--text-primary);
+      }
+
+      /* ── TOAST ────────────────────────────────────────────────── */
+      #toast-container {
+        position: fixed;
+        bottom: 24px;
+        right: 24px;
+        z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .toast {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 18px;
+        background: var(--bg-raised);
+        border: 1px solid var(--border-mid);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-card);
+        min-width: 280px;
+        max-width: 380px;
+        animation: slideUp 0.3s ease;
+        font-size: 14px;
+      }
+      .toast.success {
+        border-left: 3px solid var(--teal-400);
+      }
+      .toast.error {
+        border-left: 3px solid #f87171;
+      }
+      .toast.info {
+        border-left: 3px solid #60a5fa;
+      }
+      .toast-icon {
+        font-size: 18px;
+        flex-shrink: 0;
+      }
+      .toast-close {
+        margin-left: auto;
+        cursor: pointer;
+        color: var(--text-muted);
+        font-size: 18px;
+      }
+      .toast-close:hover {
+        color: var(--text-primary);
+      }
+
+      /* ── PROGRESS ─────────────────────────────────────────────── */
+      .progress {
+        background: var(--bg-raised);
+        border-radius: 99px;
+        height: 6px;
+        overflow: hidden;
+      }
+      .progress-fill {
+        height: 100%;
+        background: var(--teal-400);
+        border-radius: 99px;
+        transition: width 0.4s ease;
+      }
+
+      /* ── SECTION HEADER ───────────────────────────────────────── */
+      .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+      }
+      .section-header h2 {
+        font-size: 18px;
+      }
+      .section-header a {
+        font-size: 13px;
+        color: var(--teal-400);
+        cursor: pointer;
+      }
+      .section-header a:hover {
+        color: var(--teal-200);
+      }
+
+      /* ── TIER CARD ────────────────────────────────────────────── */
+      .tier-card {
+        background: var(--bg-surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 20px;
+        flex: 1;
+        transition: var(--transition);
+      }
+      .tier-card:hover {
+        border-color: var(--border-mid);
+      }
+      .tier-card.featured {
+        border-color: rgba(29, 158, 117, 0.4);
+      }
+      .tier-card.featured:hover {
+        border-color: rgba(29, 158, 117, 0.7);
+        box-shadow: var(--shadow-glow);
+      }
+      .tier-dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        display: inline-block;
+      }
+      .tier-price {
+        font-size: 26px;
+        font-weight: 600;
+        color: var(--teal-400);
+        margin: 12px 0;
+      }
+      .tier-feature {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        padding: 4px 0;
+      }
+      .tier-feature.locked {
+        color: var(--text-muted);
+      }
+      .tier-feature .check {
+        color: var(--teal-400);
+        font-size: 14px;
+      }
+      .tier-feature .x {
+        color: var(--text-muted);
+        font-size: 14px;
+      }
+
+      /* ── DROPZONE ─────────────────────────────────────────────── */
+      .dropzone {
+        border: 2px dashed var(--border-mid);
+        border-radius: var(--radius-lg);
+        padding: 48px 24px;
+        text-align: center;
+        cursor: pointer;
+        transition: var(--transition);
+        background: var(--bg-raised);
+      }
+      .dropzone:hover,
+      .dropzone.drag-over {
+        border-color: var(--teal-400);
+        background: rgba(29, 158, 117, 0.05);
+      }
+
+      /* ── TABS ─────────────────────────────────────────────────── */
+      .tabs {
+        display: flex;
+        gap: 4px;
+        border-bottom: 1px solid var(--border);
+        margin-bottom: 24px;
+      }
+      .tab-btn {
+        padding: 10px 16px;
+        font-size: 14px;
+        color: var(--text-secondary);
+        background: none;
+        border: none;
+        cursor: pointer;
+        border-bottom: 2px solid transparent;
+        margin-bottom: -1px;
+        transition: var(--transition);
+      }
+      .tab-btn:hover {
+        color: var(--text-primary);
+      }
+      .tab-btn.active {
+        color: var(--text-primary);
+        border-bottom-color: var(--teal-400);
+      }
+      .tab-panel {
+        display: none;
+      }
+      .tab-panel.active {
+        display: block;
+      }
+
+      /* ── ANIMATIONS ───────────────────────────────────────────── */
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.4;
+        }
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      @keyframes slideUp {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      @keyframes shimmer {
+        0% {
+          background-position: 200% 0;
+        }
+        100% {
+          background-position: -200% 0;
+        }
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      @keyframes floatUp {
+        0% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-8px);
+        }
+        100% {
+          transform: translateY(0);
+        }
+      }
+      .fade-in {
+        animation: fadeIn 0.4s ease;
+      }
+
+      /* ── UTILITY ──────────────────────────────────────────────── */
+      .flex {
+        display: flex;
+      }
+      .flex-col {
+        display: flex;
+        flex-direction: column;
+      }
+      .items-center {
+        align-items: center;
+      }
+      .items-start {
+        align-items: start;
+      }
+      .justify-between {
+        justify-content: space-between;
+      }
+      .justify-center {
+        justify-content: center;
+      }
+      .gap-4 {
+        gap: 4px;
+      }
+      .gap-6 {
+        gap: 6px;
+      }
+      .gap-8 {
+        gap: 8px;
+      }
+      .gap-10 {
+        gap: 10px;
+      }
+      .gap-12 {
+        gap: 12px;
+      }
+      .gap-16 {
+        gap: 16px;
+      }
+      .gap-20 {
+        gap: 20px;
+      }
+      .gap-24 {
+        gap: 24px;
+      }
+      .text-sm {
+        font-size: 13px;
+      }
+      .text-xs {
+        font-size: 11px;
+      }
+      .text-muted {
+        color: var(--text-muted);
+      }
+      .text-secondary {
+        color: var(--text-secondary);
+      }
+      .text-teal {
+        color: var(--teal-400);
+      }
+      .font-medium {
+        font-weight: 500;
+      }
+      .font-semibold {
+        font-weight: 600;
+      }
+      .mt-4 {
+        margin-top: 4px;
+      }
+      .mt-8 {
+        margin-top: 8px;
+      }
+      .mt-12 {
+        margin-top: 12px;
+      }
+      .mt-16 {
+        margin-top: 16px;
+      }
+      .mt-20 {
+        margin-top: 20px;
+      }
+      .mt-24 {
+        margin-top: 24px;
+      }
+      .mt-32 {
+        margin-top: 32px;
+      }
+      .mt-40 {
+        margin-top: 40px;
+      }
+      .mb-4 {
+        margin-bottom: 4px;
+      }
+      .mb-8 {
+        margin-bottom: 8px;
+      }
+      .mb-12 {
+        margin-bottom: 12px;
+      }
+      .mb-16 {
+        margin-bottom: 16px;
+      }
+      .mb-20 {
+        margin-bottom: 20px;
+      }
+      .mb-24 {
+        margin-bottom: 24px;
+      }
+      .p-16 {
+        padding: 16px;
+      }
+      .p-20 {
+        padding: 20px;
+      }
+      .p-24 {
+        padding: 24px;
+      }
+      .py-8 {
+        padding-top: 8px;
+        padding-bottom: 8px;
+      }
+      .py-16 {
+        padding-top: 16px;
+        padding-bottom: 16px;
+      }
+      .py-24 {
+        padding-top: 24px;
+        padding-bottom: 24px;
+      }
+      .py-40 {
+        padding-top: 40px;
+        padding-bottom: 40px;
+      }
+      .py-60 {
+        padding-top: 60px;
+        padding-bottom: 60px;
+      }
+      .py-80 {
+        padding-top: 80px;
+        padding-bottom: 80px;
+      }
+      .text-center {
+        text-align: center;
+      }
+      .w-full {
+        width: 100%;
+      }
+      .truncate {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .relative {
+        position: relative;
+      }
+      .overflow-hidden {
+        overflow: hidden;
+      }
+      .hidden {
+        display: none !important;
+      }
+      .divider {
+        border: none;
+        border-top: 1px solid var(--border);
+        margin: 20px 0;
+      }
+
+      /* ─────────────────────────────────────────────────────────── */
+      /*   PAGE-SPECIFIC STYLES                                      */
+      /* ─────────────────────────────────────────────────────────── */
+
+      /* ── HERO ─────────────────────────────────────────────────── */
+      .hero-section {
+        position: relative;
+        padding: 100px 0 80px;
+        overflow: hidden;
+      }
+      .hero-glow {
+        position: absolute;
+        top: -150px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 700px;
+        height: 700px;
+        background: radial-gradient(
+          circle,
+          rgba(29, 158, 117, 0.12) 0%,
+          transparent 70%
+        );
+        pointer-events: none;
+      }
+      .hero-grid-bg {
+        position: absolute;
+        inset: 0;
+        background-image:
+          linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+        background-size: 48px 48px;
+        pointer-events: none;
+      }
+      .hero-content {
+        position: relative;
+        z-index: 1;
+        text-align: center;
+      }
+      .hero-eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(29, 158, 117, 0.1);
+        border: 1px solid rgba(29, 158, 117, 0.25);
+        border-radius: 99px;
+        padding: 6px 14px;
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--teal-200);
+        margin-bottom: 24px;
+      }
+      .hero-eyebrow .dot {
+        width: 6px;
+        height: 6px;
+        background: var(--teal-400);
+        border-radius: 50%;
+        animation: pulse 2s infinite;
+      }
+      .hero-title {
+        margin-bottom: 20px;
+      }
+      .hero-title .accent {
+        color: var(--teal-400);
+      }
+      .hero-subtitle {
+        font-size: 17px;
+        color: var(--text-secondary);
+        max-width: 560px;
+        margin: 0 auto 40px;
+        line-height: 1.7;
+      }
+      .hero-cta {
+        display: flex;
+        gap: 12px;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+      .hero-stats {
+        display: flex;
+        justify-content: center;
+        gap: 48px;
+        margin-top: 64px;
+        padding-top: 40px;
+        border-top: 1px solid var(--border);
+      }
+      .hero-stat {
+        text-align: center;
+      }
+      .hero-stat .value {
+        font-size: 28px;
+        font-weight: 600;
+        color: var(--teal-400);
+      }
+      .hero-stat .label {
+        font-size: 12px;
+        color: var(--text-secondary);
+        margin-top: 4px;
+      }
+
+      /* ── NFT CARD PREVIEW (visual) ────────────────────────────── */
+      .nft-card-preview {
+        background: var(--bg-surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-xl);
+        overflow: hidden;
+        transition: var(--transition);
+        cursor: pointer;
+      }
+      .nft-card-preview:hover {
+        border-color: rgba(29, 158, 117, 0.4);
+        transform: translateY(-6px);
+        box-shadow: var(--shadow-card), var(--shadow-glow);
+      }
+      .nft-img {
+        width: 100%;
+        aspect-ratio: 1;
+        background: var(--bg-raised);
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .nft-img .art-canvas {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 64px;
+        animation: floatUp 4s ease-in-out infinite;
+      }
+      .nft-tier-badge {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        font-size: 10px;
+        font-weight: 600;
+        padding: 4px 10px;
+        border-radius: 99px;
+      }
+      .tier-gold {
+        background: rgba(245, 158, 11, 0.2);
+        color: #fbbf24;
+        border: 1px solid rgba(245, 158, 11, 0.35);
+      }
+      .tier-silver {
+        background: rgba(156, 163, 175, 0.2);
+        color: #d1d5db;
+        border: 1px solid rgba(156, 163, 175, 0.35);
+      }
+      .tier-bronze {
+        background: rgba(180, 83, 9, 0.2);
+        color: #fb923c;
+        border: 1px solid rgba(180, 83, 9, 0.35);
+      }
+      .tier-platinum {
+        background: rgba(139, 92, 246, 0.2);
+        color: #a78bfa;
+        border: 1px solid rgba(139, 92, 246, 0.35);
+      }
+      .access-check {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        width: 28px;
+        height: 28px;
+        background: var(--teal-400);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+      }
+      .nft-card-body {
+        padding: 16px;
+      }
+      .nft-card-title {
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 4px;
+      }
+      .nft-card-artist {
+        font-size: 12px;
+        color: var(--text-secondary);
+      }
+      .nft-card-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 16px;
+        border-top: 1px solid var(--border);
+        background: var(--bg-raised);
+      }
+      .nft-price {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--teal-400);
+      }
+      .nft-holders {
+        font-size: 11px;
+        color: var(--text-muted);
+      }
+
+      /* ── COMMUNITY CARD ───────────────────────────────────────── */
+      .community-card {
+        background: var(--bg-surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 24px;
+        cursor: pointer;
+        transition: var(--transition);
+      }
+      .community-card:hover {
+        border-color: var(--border-mid);
+        transform: translateY(-2px);
+      }
+      .community-cover {
+        width: 100%;
+        height: 100px;
+        border-radius: var(--radius-md);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 40px;
+        margin-bottom: 16px;
+      }
+      .community-meta {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 12px;
+      }
+      .community-stat {
+        font-size: 12px;
+        color: var(--text-secondary);
+      }
+      .community-stat span {
+        color: var(--text-primary);
+        font-weight: 500;
+      }
+      .community-tags {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        margin-top: 12px;
+      }
+
+      /* ── MINT STEP ────────────────────────────────────────────── */
+      .steps {
+        display: flex;
+        align-items: center;
+        gap: 0;
+        padding: 0 24px;
+        height: 52px;
+        background: var(--bg-surface);
+        border-bottom: 1px solid var(--border);
+        overflow-x: auto;
+      }
+      .step {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        color: var(--text-muted);
+        white-space: nowrap;
+      }
+      .step.active {
+        color: var(--text-primary);
+      }
+      .step.done {
+        color: var(--teal-400);
+      }
+      .step-num {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: var(--bg-overlay);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        font-weight: 600;
+        flex-shrink: 0;
+      }
+      .step.active .step-num {
+        background: var(--teal-400);
+        color: #fff;
+      }
+      .step.done .step-num {
+        background: transparent;
+        border: 1.5px solid var(--teal-400);
+        color: var(--teal-400);
+      }
+      .step-sep {
+        width: 32px;
+        height: 1px;
+        background: var(--border);
+        margin: 0 6px;
+        flex-shrink: 0;
+      }
+
+      /* ── ACCESS CARD (NFT visual) ─────────────────────────────── */
+      .access-card {
+        background: linear-gradient(
+          135deg,
+          #0a2a20 0%,
+          #0f3d2a 50%,
+          #0a2a20 100%
+        );
+        border: 1px solid rgba(29, 158, 117, 0.3);
+        border-radius: 16px;
+        padding: 24px;
+        position: relative;
+        overflow: hidden;
+      }
+      .access-card::before {
+        content: "";
+        position: absolute;
+        top: -40%;
+        right: -20%;
+        width: 200px;
+        height: 200px;
+        background: radial-gradient(
+          circle,
+          rgba(29, 158, 117, 0.15),
+          transparent 70%
+        );
+        pointer-events: none;
+      }
+      .access-card-title {
+        font-size: 11px;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        color: var(--teal-200);
+        margin-bottom: 16px;
+      }
+      .access-card-art {
+        font-size: 56px;
+        margin-bottom: 16px;
+      }
+      .access-card-name {
+        font-size: 20px;
+        font-weight: 600;
+      }
+      .access-card-community {
+        font-size: 13px;
+        color: var(--teal-200);
+        margin-top: 4px;
+      }
+      .access-card-id {
+        font-size: 11px;
+        color: var(--text-muted);
+        margin-top: 12px;
+        font-family: monospace;
+      }
+      .access-card-badge {
+        position: absolute;
+        bottom: 20px;
+        right: 20px;
+        background: rgba(29, 158, 117, 0.2);
+        border: 1px solid rgba(29, 158, 117, 0.4);
+        border-radius: var(--radius-sm);
+        padding: 4px 10px;
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--teal-200);
+      }
+
+      /* ── PROFILE AVATAR ───────────────────────────────────────── */
+      .avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        font-weight: 600;
+        flex-shrink: 0;
+      }
+
+      /* ── STAT CARD ────────────────────────────────────────────── */
+      .stat-card {
+        background: var(--bg-surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 20px;
+      }
+      .stat-card .stat-label {
+        font-size: 12px;
+        color: var(--text-secondary);
+        margin-bottom: 8px;
+      }
+      .stat-card .stat-value {
+        font-size: 26px;
+        font-weight: 600;
+      }
+      .stat-card .stat-change {
+        font-size: 12px;
+        color: var(--teal-400);
+        margin-top: 4px;
+      }
+
+      /* ── VERIFY CARD ──────────────────────────────────────────── */
+      .verify-result {
+        padding: 24px;
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border);
+        text-align: center;
+        background: var(--bg-raised);
+      }
+      .verify-result.success {
+        border-color: rgba(29, 158, 117, 0.4);
+        background: rgba(29, 158, 117, 0.05);
+      }
+      .verify-result.error {
+        border-color: rgba(239, 68, 68, 0.4);
+        background: rgba(239, 68, 68, 0.05);
+      }
+      .verify-icon {
+        font-size: 48px;
+        margin-bottom: 12px;
+      }
+
+      /* ── NAV ACTIVE ────────────────────────────────────────────── */
+      .page {
+        display: none;
+      }
+      .page.active {
+        display: block;
+      }
+
+      /* ── RESPONSIVE ───────────────────────────────────────────── */
+      @media (max-width: 768px) {
+        .navbar-links {
+          display: none;
+        }
+        .grid-2 {
+          grid-template-columns: 1fr;
+        }
+        .grid-3 {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .grid-4 {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .hero-stats {
+          gap: 24px;
+          flex-wrap: wrap;
+        }
+        .container {
+          padding: 0 16px;
+        }
+      }
+      @media (max-width: 480px) {
+        .grid-3,
+        .grid-4 {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ── NAVBAR ──────────────────────────────────────────────────── -->
+    <nav class="navbar">
+      <div class="navbar-inner">
+        <div class="navbar-logo">canvara<span>.</span></div>
+        <div class="navbar-links">
+          <a class="active" onclick="showPage('home')">Beranda</a>
+          <a onclick="showPage('explore')">Jelajahi</a>
+          <a onclick="showPage('communities')">Komunitas</a>
+          <a onclick="showPage('mint')">Mint NFT</a>
+          <a onclick="showPage('verify')">Verifikasi</a>
+        </div>
+        <div class="navbar-actions">
+          <button class="wallet-btn" id="walletBtn" onclick="connectWallet()">
+            🔗 Hubungkan Wallet
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <div class="page-wrapper">
+      <!-- ══════════════════════════════════════════════════════════ -->
+      <!--  PAGE: HOME                                               -->
+      <!-- ══════════════════════════════════════════════════════════ -->
+      <div id="page-home" class="page active">
+        <!-- HERO -->
+        <section class="hero-section">
+          <div class="hero-glow"></div>
+          <div class="hero-grid-bg"></div>
+          <div class="container">
+            <div class="hero-content fade-in">
+              <div class="hero-eyebrow">
+                <div class="dot"></div>
+                Platform NFT Seni Lokal #1 di Indonesia
+              </div>
+              <h1 class="hero-title">
+                Lukisanmu Jadi <span class="accent">Kunci Masuk</span><br />
+                Komunitas Seni Eksklusif
+              </h1>
+              <p class="hero-subtitle">
+                Seniman lokal mengubah karya fisik mereka menjadi NFT fungsional
+                — tiket akses digital ke komunitas, event, dan manfaat
+                eksklusif.
+              </p>
+              <div class="hero-cta">
+                <button
+                  class="btn btn-primary btn-lg"
+                  onclick="showPage('mint')"
+                >
+                  🎨 Mint NFT Karyamu
+                </button>
+                <button
+                  class="btn btn-outline btn-lg"
+                  onclick="showPage('explore')"
+                >
+                  🔍 Jelajahi Koleksi
+                </button>
+              </div>
+
+              <div class="hero-stats">
+                <div class="hero-stat">
+                  <div class="value" id="stat-artists">142</div>
+                  <div class="label">Seniman Aktif</div>
+                </div>
+                <div class="hero-stat">
+                  <div class="value" id="stat-nfts">1,847</div>
+                  <div class="label">NFT Diterbitkan</div>
+                </div>
+                <div class="hero-stat">
+                  <div class="value" id="stat-communities">38</div>
+                  <div class="label">Komunitas</div>
+                </div>
+                <div class="hero-stat">
+                  <div class="value" id="stat-holders">9,200+</div>
+                  <div class="label">Pemegang Akses</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- FEATURED NFTs -->
+        <section class="py-60">
+          <div class="container">
+            <div class="section-header">
+              <h2>🔥 NFT Terpilih</h2>
+              <a onclick="showPage('explore')">Lihat semua →</a>
+            </div>
+            <div class="grid-4" id="featured-nfts"></div>
+          </div>
+        </section>
+
+        <!-- HOW IT WORKS -->
+        <section
+          class="py-60"
+          style="
+            background: var(--bg-surface);
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+          "
+        >
+          <div class="container">
+            <div class="text-center mb-20">
+              <h2>Cara Kerja Platform</h2>
+              <p class="text-secondary mt-8">
+                Tiga langkah sederhana dari lukisan ke komunitas
+              </p>
+            </div>
+            <div class="grid-3" style="gap: 24px; margin-top: 40px">
+              <div class="card p-24 text-center">
+                <div style="font-size: 40px; margin-bottom: 16px">🖼️</div>
+                <h3>1. Upload Karya</h3>
+                <p class="text-secondary text-sm mt-8">
+                  Foto lukisan atau karya digitalmu, lengkapi metadata dan pilih
+                  komunitas tujuan.
+                </p>
+              </div>
+              <div
+                class="card p-24 text-center"
+                style="border-color: rgba(29, 158, 117, 0.3)"
+              >
+                <div style="font-size: 40px; margin-bottom: 16px">⛓️</div>
+                <h3>2. Mint ke Blockchain</h3>
+                <p class="text-secondary text-sm mt-8">
+                  Karya diubah menjadi NFT unik yang menyimpan hak akses ke
+                  komunitas seni pilihanmu.
+                </p>
+              </div>
+              <div class="card p-24 text-center">
+                <div style="font-size: 40px; margin-bottom: 16px">🎫</div>
+                <h3>3. Akses & Nikmati</h3>
+                <p class="text-secondary text-sm mt-8">
+                  Pemilik NFT otomatis mendapat akses ke event eksklusif, ruang
+                  digital, dan benefit komunitas.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- COMMUNITIES PREVIEW -->
+        <section class="py-60">
+          <div class="container">
+            <div class="section-header">
+              <h2>🏛️ Komunitas Aktif</h2>
+              <a onclick="showPage('communities')">Lihat semua →</a>
+            </div>
+            <div class="grid-3" id="home-communities"></div>
+          </div>
+        </section>
+      </div>
+
+      <!-- ══════════════════════════════════════════════════════════ -->
+      <!--  PAGE: EXPLORE                                            -->
+      <!-- ══════════════════════════════════════════════════════════ -->
+      <div id="page-explore" class="page">
+        <div class="container py-40">
+          <div
+            class="flex items-center justify-between mb-24 gap-16"
+            style="flex-wrap: wrap"
+          >
+            <div>
+              <h2>🔍 Jelajahi NFT Akses</h2>
+              <p class="text-secondary text-sm mt-4">
+                Temukan kartu akses ke komunitas seni terbaik
+              </p>
+            </div>
+            <div class="flex gap-8" style="flex-wrap: wrap">
+              <select
+                class="form-select"
+                style="width: auto"
+                id="filterCategory"
+                onchange="renderExplore()"
+              >
+                <option value="">Semua Kategori</option>
+                <option value="lukisan">Lukisan</option>
+                <option value="ilustrasi">Ilustrasi</option>
+                <option value="sketsa">Sketsa</option>
+                <option value="digital">Digital Art</option>
+              </select>
+              <select
+                class="form-select"
+                style="width: auto"
+                id="filterTier"
+                onchange="renderExplore()"
+              >
+                <option value="">Semua Tier</option>
+                <option value="Platinum">Platinum</option>
+                <option value="Gold">Gold</option>
+                <option value="Silver">Silver</option>
+                <option value="Bronze">Bronze</option>
+              </select>
+              <select
+                class="form-select"
+                style="width: auto"
+                id="filterSort"
+                onchange="renderExplore()"
+              >
+                <option value="recent">Terbaru</option>
+                <option value="price-asc">Harga: Rendah</option>
+                <option value="price-desc">Harga: Tinggi</option>
+                <option value="popular">Terpopuler</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid-4" id="explore-grid"></div>
+        </div>
+      </div>
+
+      <!-- ══════════════════════════════════════════════════════════ -->
+      <!--  PAGE: COMMUNITIES                                        -->
+      <!-- ══════════════════════════════════════════════════════════ -->
+      <div id="page-communities" class="page">
+        <div class="container py-40">
+          <div class="flex items-center justify-between mb-24">
+            <div>
+              <h2>🏛️ Komunitas Seni</h2>
+              <p class="text-secondary text-sm mt-4">
+                Bergabung dengan komunitas melalui kepemilikan NFT
+              </p>
+            </div>
+            <button
+              class="btn btn-primary btn-sm"
+              onclick="openCreateCommunityModal()"
+            >
+              + Buat Komunitas
+            </button>
+          </div>
+          <div class="grid-3" id="communities-grid"></div>
+        </div>
+      </div>
+
+      <!-- ══════════════════════════════════════════════════════════ -->
+      <!--  PAGE: MINT NFT                                           -->
+      <!-- ══════════════════════════════════════════════════════════ -->
+      <div id="page-mint" class="page">
+        <!-- Step bar -->
+        <div class="steps">
+          <div class="step active" id="step-1">
+            <div class="step-num">1</div>
+            Upload Karya
+          </div>
+          <div class="step-sep"></div>
+          <div class="step" id="step-2">
+            <div class="step-num">2</div>
+            Detail NFT
+          </div>
+          <div class="step-sep"></div>
+          <div class="step" id="step-3">
+            <div class="step-num">3</div>
+            Konfigurasi Akses
+          </div>
+          <div class="step-sep"></div>
+          <div class="step" id="step-4">
+            <div class="step-num">4</div>
+            Mint
+          </div>
+        </div>
+
+        <div class="container-sm py-40">
+          <!-- STEP 1: Upload -->
+          <div id="mint-step-1" class="fade-in">
+            <h2 class="mb-8">Upload Karya Seni</h2>
+            <p class="text-secondary text-sm mb-24">
+              Upload foto lukisan fisik atau karya digital Anda
+            </p>
+
+            <div
+              class="dropzone"
+              id="dropzone"
+              onclick="triggerUpload()"
+              ondragover="
+                event.preventDefault();
+                this.classList.add('drag-over');
+              "
+              ondragleave="this.classList.remove('drag-over')"
+              ondrop="handleDrop(event)"
+            >
+              <div id="dropzone-content">
+                <div style="font-size: 48px; margin-bottom: 12px">🖼️</div>
+                <p class="font-medium">Klik atau drag & drop file karya</p>
+                <p class="text-secondary text-sm mt-8">
+                  PNG, JPG, GIF, WEBP — maks. 50MB
+                </p>
+              </div>
+              <div id="dropzone-preview" class="hidden">
+                <div style="font-size: 64px" id="preview-emoji">🎨</div>
+                <p class="font-medium mt-12" id="preview-filename">karya.jpg</p>
+                <p class="text-teal text-sm mt-4">✓ File siap diupload</p>
+              </div>
+              <input
+                type="file"
+                id="fileInput"
+                accept="image/*"
+                class="hidden"
+                onchange="handleFileSelect(this)"
+              />
+            </div>
+
+            <div class="mt-24 text-right">
+              <button class="btn btn-primary" onclick="goMintStep(2)">
+                Lanjut →
+              </button>
+            </div>
+          </div>
+
+          <!-- STEP 2: Detail -->
+          <div id="mint-step-2" class="hidden fade-in">
+            <h2 class="mb-8">Detail NFT</h2>
+            <p class="text-secondary text-sm mb-24">
+              Informasi karya yang akan tampil di marketplace
+            </p>
+
+            <div class="flex-col gap-16">
+              <div class="form-group">
+                <label class="form-label"
+                  >Judul Karya <span class="req">*</span></label
+                >
+                <input
+                  type="text"
+                  class="form-input"
+                  id="nft-title"
+                  placeholder="cth. Harmoni Alam — Seri #1"
+                />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Deskripsi</label>
+                <textarea
+                  class="form-textarea"
+                  id="nft-desc"
+                  placeholder="Ceritakan tentang karya ini, teknik, dan inspirasinya..."
+                ></textarea>
+              </div>
+              <div class="grid-2">
+                <div class="form-group">
+                  <label class="form-label"
+                    >Kategori <span class="req">*</span></label
+                  >
+                  <select class="form-select" id="nft-category">
+                    <option value="">Pilih kategori</option>
+                    <option>Lukisan Cat Minyak</option>
+                    <option>Lukisan Cat Air</option>
+                    <option>Ilustrasi Digital</option>
+                    <option>Sketsa Pensil</option>
+                    <option>Seni Campuran</option>
+                    <option>Fotografi Seni</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Ukuran Fisik</label>
+                  <input
+                    type="text"
+                    class="form-input"
+                    id="nft-size"
+                    placeholder="cth. 60 × 80 cm"
+                  />
+                </div>
+              </div>
+              <div class="grid-2">
+                <div class="form-group">
+                  <label class="form-label"
+                    >Harga Mint (MATIC) <span class="req">*</span></label
+                  >
+                  <input
+                    type="number"
+                    class="form-input"
+                    id="nft-price"
+                    placeholder="0.05"
+                    min="0"
+                    step="0.01"
+                  />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Jumlah Supply</label>
+                  <input
+                    type="number"
+                    class="form-input"
+                    id="nft-supply"
+                    placeholder="1 (unik)"
+                    min="1"
+                  />
+                  <p class="form-hint">Isi 1 untuk karya unik (1/1)</p>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Royalti (%)</label>
+                <input
+                  type="range"
+                  id="nft-royalty"
+                  min="0"
+                  max="20"
+                  value="10"
+                  oninput="
+                    document.getElementById('royalty-val').textContent =
+                      this.value + '%'
+                  "
+                />
+                <p class="form-hint">
+                  Royalti otomatis diterima setiap resale — saat ini:
+                  <span id="royalty-val" class="text-teal">10%</span>
+                </p>
+              </div>
+            </div>
+
+            <div class="flex justify-between mt-24">
+              <button class="btn btn-ghost" onclick="goMintStep(1)">
+                ← Kembali
+              </button>
+              <button class="btn btn-primary" onclick="goMintStep(3)">
+                Lanjut →
+              </button>
+            </div>
+          </div>
+
+          <!-- STEP 3: Access Config -->
+          <div id="mint-step-3" class="hidden fade-in">
+            <h2 class="mb-8">Konfigurasi Akses</h2>
+            <p class="text-secondary text-sm mb-24">
+              Tentukan hak akses yang diberikan NFT ini kepada pemegangnya
+            </p>
+
+            <div class="form-group mb-20">
+              <label class="form-label"
+                >Pilih Komunitas <span class="req">*</span></label
+              >
+              <select
+                class="form-select"
+                id="nft-community"
+                onchange="updateTierPreview()"
+              >
+                <option value="">Pilih komunitas tujuan</option>
+                <option value="Jogja Fine Art Collective">
+                  Jogja Fine Art Collective
+                </option>
+                <option value="Bandung Mural Society">
+                  Bandung Mural Society
+                </option>
+                <option value="Nusantara Digital Art">
+                  Nusantara Digital Art
+                </option>
+                <option value="Bali Craft Painters">Bali Craft Painters</option>
+                <option value="Jakarta Street Art">Jakarta Street Art</option>
+              </select>
+            </div>
+
+            <div class="form-group mb-20">
+              <label class="form-label"
+                >Tier Keanggotaan <span class="req">*</span></label
+              >
+              <div class="flex gap-10 mt-8" style="flex-wrap: wrap">
+                <div
+                  class="tier-card"
+                  style="cursor: pointer; flex: 1; min-width: 120px"
+                  onclick="selectTier('Bronze')"
+                  id="tier-Bronze"
+                >
+                  <div class="flex items-center gap-8">
+                    <span class="tier-dot" style="background: #fb923c"></span>
+                    <span class="font-medium text-sm">Bronze</span>
+                  </div>
+                  <p class="text-xs text-muted mt-8">Akses dasar komunitas</p>
+                </div>
+                <div
+                  class="tier-card"
+                  style="cursor: pointer; flex: 1; min-width: 120px"
+                  onclick="selectTier('Silver')"
+                  id="tier-Silver"
+                >
+                  <div class="flex items-center gap-8">
+                    <span class="tier-dot" style="background: #d1d5db"></span>
+                    <span class="font-medium text-sm">Silver</span>
+                  </div>
+                  <p class="text-xs text-muted mt-8">+ Event bulanan</p>
+                </div>
+                <div
+                  class="tier-card featured"
+                  style="cursor: pointer; flex: 1; min-width: 120px"
+                  onclick="selectTier('Gold')"
+                  id="tier-Gold"
+                >
+                  <div class="flex items-center gap-8">
+                    <span class="tier-dot" style="background: #fbbf24"></span>
+                    <span class="font-medium text-sm">Gold</span>
+                  </div>
+                  <p class="text-xs text-muted mt-8">+ Workshop & voting</p>
+                </div>
+                <div
+                  class="tier-card"
+                  style="cursor: pointer; flex: 1; min-width: 120px"
+                  onclick="selectTier('Platinum')"
+                  id="tier-Platinum"
+                >
+                  <div class="flex items-center gap-8">
+                    <span class="tier-dot" style="background: #a78bfa"></span>
+                    <span class="font-medium text-sm">Platinum</span>
+                  </div>
+                  <p class="text-xs text-muted mt-8">Akses penuh + mentoring</p>
+                </div>
+              </div>
+              <input type="hidden" id="selected-tier" value="" />
+            </div>
+
+            <div class="form-group mb-20">
+              <label class="form-label">Benefit Tambahan</label>
+              <div class="flex-col gap-8 mt-8">
+                <label
+                  class="flex items-center gap-8 text-sm"
+                  style="cursor: pointer"
+                >
+                  <input type="checkbox" id="benefit-event" /> Akses ke event
+                  fisik / pameran
+                </label>
+                <label
+                  class="flex items-center gap-8 text-sm"
+                  style="cursor: pointer"
+                >
+                  <input type="checkbox" id="benefit-discord" /> Akses channel
+                  Discord eksklusif
+                </label>
+                <label
+                  class="flex items-center gap-8 text-sm"
+                  style="cursor: pointer"
+                >
+                  <input type="checkbox" id="benefit-download" /> Download file
+                  resolusi tinggi
+                </label>
+                <label
+                  class="flex items-center gap-8 text-sm"
+                  style="cursor: pointer"
+                >
+                  <input type="checkbox" id="benefit-physical" /> Pengiriman
+                  print fisik (limited)
+                </label>
+                <label
+                  class="flex items-center gap-8 text-sm"
+                  style="cursor: pointer"
+                >
+                  <input type="checkbox" id="benefit-mentoring" /> Sesi
+                  mentoring 1-on-1 dengan seniman
+                </label>
+              </div>
+            </div>
+
+            <!-- Preview access card -->
+            <div id="card-preview-section" class="hidden">
+              <hr class="divider" />
+              <p class="text-sm font-medium mb-12">Preview Kartu Akses NFT</p>
+              <div class="access-card" id="preview-access-card">
+                <div class="access-card-title">KARTU AKSES NFT · CANVARA</div>
+                <div class="access-card-art" id="prev-art">🎨</div>
+                <div class="access-card-name" id="prev-title">Judul Karya</div>
+                <div class="access-card-community" id="prev-community">
+                  Komunitas Seni
+                </div>
+                <div class="access-card-id" id="prev-id">
+                  ID: #0000 · Diterbitkan via Canvara
+                </div>
+                <div class="access-card-badge" id="prev-tier">GOLD</div>
+              </div>
+            </div>
+
+            <div class="flex justify-between mt-24">
+              <button class="btn btn-ghost" onclick="goMintStep(2)">
+                ← Kembali
+              </button>
+              <button class="btn btn-primary" onclick="goMintStep(4)">
+                Review & Mint →
+              </button>
+            </div>
+          </div>
+
+          <!-- STEP 4: Confirm & Mint -->
+          <div id="mint-step-4" class="hidden fade-in">
+            <h2 class="mb-8">Review & Mint</h2>
+            <p class="text-secondary text-sm mb-24">
+              Periksa kembali detail NFT sebelum diterbitkan ke blockchain
+            </p>
+
+            <div class="card p-24 mb-16" id="mint-summary">
+              <!-- Filled by JS -->
+            </div>
+
+            <div
+              class="card p-20 mb-24"
+              style="
+                border-color: rgba(245, 158, 11, 0.3);
+                background: rgba(245, 158, 11, 0.04);
+              "
+            >
+              <div class="flex gap-12">
+                <span style="font-size: 20px">⚠️</span>
+                <div>
+                  <p class="font-medium text-sm">Perhatian</p>
+                  <p class="text-secondary text-sm mt-4">
+                    Setelah mint, metadata NFT tidak bisa diubah. Pastikan semua
+                    informasi sudah benar. Biaya gas akan dibebankan saat
+                    transaksi dikonfirmasi.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex justify-between">
+              <button class="btn btn-ghost" onclick="goMintStep(3)">
+                ← Kembali
+              </button>
+              <button
+                class="btn btn-primary btn-lg"
+                id="mintBtn"
+                onclick="executeMint()"
+              >
+                ⛓️ Mint NFT Sekarang
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════════════════════════════════════════════════════════ -->
+      <!--  PAGE: VERIFY                                             -->
+      <!-- ══════════════════════════════════════════════════════════ -->
+      <div id="page-verify" class="page">
+        <div class="container-xs py-60">
+          <div class="text-center mb-40">
+            <h2>🔐 Verifikasi Akses NFT</h2>
+            <p class="text-secondary text-sm mt-8">
+              Masukkan Token ID atau alamat wallet untuk memverifikasi
+              kepemilikan dan hak akses
+            </p>
+          </div>
+
+          <div class="card p-24 mb-24">
+            <div class="tabs">
+              <button
+                class="tab-btn active"
+                onclick="switchVerifyTab('token', this)"
+              >
+                Token ID
+              </button>
+              <button class="tab-btn" onclick="switchVerifyTab('wallet', this)">
+                Alamat Wallet
+              </button>
+              <button class="tab-btn" onclick="switchVerifyTab('qr', this)">
+                Scan QR
+              </button>
+            </div>
+
+            <div id="verify-token" class="tab-panel active">
+              <div class="form-group">
+                <label class="form-label">Token ID NFT</label>
+                <input
+                  type="text"
+                  class="form-input"
+                  id="input-token-id"
+                  placeholder="cth. CVR-2024-001847"
+                />
+              </div>
+              <button
+                class="btn btn-primary btn-full mt-16"
+                onclick="verifyNFT('token')"
+              >
+                🔍 Verifikasi Token
+              </button>
+            </div>
+
+            <div id="verify-wallet" class="tab-panel">
+              <div class="form-group">
+                <label class="form-label">Alamat Wallet</label>
+                <input
+                  type="text"
+                  class="form-input"
+                  id="input-wallet-addr"
+                  placeholder="0x..."
+                />
+              </div>
+              <div class="form-group mt-12">
+                <label class="form-label">Komunitas yang Dicek</label>
+                <select class="form-select" id="input-community-check">
+                  <option value="">Semua komunitas</option>
+                  <option>Jogja Fine Art Collective</option>
+                  <option>Bandung Mural Society</option>
+                  <option>Nusantara Digital Art</option>
+                  <option>Bali Craft Painters</option>
+                  <option>Jakarta Street Art</option>
+                </select>
+              </div>
+              <button
+                class="btn btn-primary btn-full mt-16"
+                onclick="verifyNFT('wallet')"
+              >
+                🔍 Cek Kepemilikan
+              </button>
+            </div>
+
+            <div id="verify-qr" class="tab-panel">
+              <div class="text-center py-40">
+                <div style="font-size: 64px">📷</div>
+                <p class="font-medium mt-16">Scan QR Code NFT</p>
+                <p class="text-secondary text-sm mt-8">
+                  Arahkan kamera ke QR code yang ada di kartu akses digital
+                  pemegang NFT
+                </p>
+                <button
+                  class="btn btn-primary mt-20"
+                  onclick="simulateQRScan()"
+                >
+                  📸 Simulasi QR Scan
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Result -->
+          <div id="verify-result" class="hidden"></div>
+
+          <!-- Scanner history -->
+          <div class="mt-32">
+            <h3 class="mb-16 text-sm font-medium text-secondary">
+              Riwayat Verifikasi Hari Ini
+            </h3>
+            <div id="verify-history" class="flex-col gap-10"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- end .page-wrapper -->
+
+    <!-- ── MODAL: NFT Detail ────────────────────────────────────────── -->
+    <div class="modal-overlay" id="nft-modal">
+      <div class="modal" style="max-width: 560px">
+        <div class="modal-header">
+          <h3 id="modal-nft-title">Judul NFT</h3>
+          <button class="modal-close" onclick="closeModal('nft-modal')">
+            ×
+          </button>
+        </div>
+        <div id="modal-nft-content"></div>
+      </div>
+    </div>
+
+    <!-- ── MODAL: Community Detail ──────────────────────────────────── -->
+    <div class="modal-overlay" id="community-modal">
+      <div class="modal" style="max-width: 520px">
+        <div class="modal-header">
+          <h3 id="modal-community-title">Nama Komunitas</h3>
+          <button class="modal-close" onclick="closeModal('community-modal')">
+            ×
+          </button>
+        </div>
+        <div id="modal-community-content"></div>
+      </div>
+    </div>
+
+    <!-- ── MODAL: Create Community ──────────────────────────────────── -->
+    <div class="modal-overlay" id="create-community-modal">
+      <div class="modal">
+        <div class="modal-header">
+          <div>
+            <h3>Buat Komunitas Baru</h3>
+            <p class="text-secondary text-sm mt-4">
+              Buka komunitas seni dan undang seniman bergabung lewat NFT
+            </p>
+          </div>
+          <button
+            class="modal-close"
+            onclick="closeModal('create-community-modal')"
+          >
+            ×
+          </button>
+        </div>
+        <div class="flex-col gap-16">
+          <div class="form-group">
+            <label class="form-label"
+              >Nama Komunitas <span class="req">*</span></label
+            >
+            <input
+              type="text"
+              class="form-input"
+              id="cc-name"
+              placeholder="cth. Semarang Watercolor Society"
+            />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Deskripsi</label>
+            <textarea
+              class="form-textarea"
+              id="cc-desc"
+              placeholder="Apa fokus komunitas ini? Siapa yang bisa bergabung?"
+            ></textarea>
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label">Kota</label>
+              <input
+                type="text"
+                class="form-input"
+                id="cc-city"
+                placeholder="cth. Semarang"
+              />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Ikon Komunitas</label>
+              <input
+                type="text"
+                class="form-input"
+                id="cc-icon"
+                placeholder="Emoji: 🎨"
+                maxlength="2"
+              />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Harga Entry NFT (MATIC)</label>
+            <input
+              type="number"
+              class="form-input"
+              id="cc-price"
+              placeholder="0.05"
+              min="0"
+              step="0.01"
+            />
+          </div>
+        </div>
+        <button
+          class="btn btn-primary btn-full mt-24"
+          onclick="createCommunity()"
+        >
+          🚀 Buat Komunitas
+        </button>
+      </div>
+    </div>
+
+    <!-- ── TOAST CONTAINER ──────────────────────────────────────────── -->
+    <div id="toast-container"></div>
+
+    <!-- ════════════════════════════════════════════════════════════ -->
+    <!--  JAVASCRIPT                                                 -->
+    <!-- ════════════════════════════════════════════════════════════ -->
+    <script>
+      /* ── STATE ──────────────────────────────────────────────────── */
+      let walletConnected = false;
+      let walletAddress = "";
+      let mintStep = 1;
+      let selectedTier = "";
+      let uploadedFile = null;
+      let verifyHistory = [];
+
+      /* ── DATA ───────────────────────────────────────────────────── */
+      const ARTWORKS = [
+        {
+          id: "CVR-2024-001",
+          title: "Harmoni Alam #1",
+          artist: "Ratna Dewi",
+          community: "Jogja Fine Art Collective",
+          tier: "Gold",
+          price: 0.08,
+          supply: 10,
+          sold: 7,
+          emoji: "🌿",
+          category: "lukisan",
+          tags: ["alam", "cat minyak", "hijau"],
+        },
+        {
+          id: "CVR-2024-002",
+          title: "Kota Tua Senja",
+          artist: "Bima Sakti",
+          community: "Bandung Mural Society",
+          tier: "Silver",
+          price: 0.05,
+          supply: 25,
+          sold: 18,
+          emoji: "🌆",
+          category: "ilustrasi",
+          tags: ["urban", "digital", "senja"],
+        },
+        {
+          id: "CVR-2024-003",
+          title: "Wayang Modern",
+          artist: "Sari Purnama",
+          community: "Nusantara Digital Art",
+          tier: "Platinum",
+          price: 0.15,
+          supply: 5,
+          sold: 3,
+          emoji: "🎭",
+          category: "digital",
+          tags: ["wayang", "tradisional", "digital"],
+        },
+        {
+          id: "CVR-2024-004",
+          title: "Laut Nusantara",
+          artist: "Deni Pratama",
+          community: "Bali Craft Painters",
+          tier: "Bronze",
+          price: 0.03,
+          supply: 50,
+          sold: 31,
+          emoji: "🌊",
+          category: "lukisan",
+          tags: ["laut", "bali", "biru"],
+        },
+        {
+          id: "CVR-2024-005",
+          title: "Pasar Pagi #3",
+          artist: "Intan Cahaya",
+          community: "Jogja Fine Art Collective",
+          tier: "Gold",
+          price: 0.09,
+          supply: 8,
+          sold: 5,
+          emoji: "🏮",
+          category: "sketsa",
+          tags: ["pasar", "tradisional", "sketsa"],
+        },
+        {
+          id: "CVR-2024-006",
+          title: "Urban Rhythm",
+          artist: "Fajar Nugroho",
+          community: "Jakarta Street Art",
+          tier: "Silver",
+          price: 0.06,
+          supply: 20,
+          sold: 12,
+          emoji: "🎵",
+          category: "digital",
+          tags: ["urban", "musik", "abstrak"],
+        },
+        {
+          id: "CVR-2024-007",
+          title: "Padi Menguning",
+          artist: "Wulan Sari",
+          community: "Nusantara Digital Art",
+          tier: "Bronze",
+          price: 0.04,
+          supply: 30,
+          sold: 22,
+          emoji: "🌾",
+          category: "lukisan",
+          tags: ["sawah", "desa", "tradisional"],
+        },
+        {
+          id: "CVR-2024-008",
+          title: "Topeng Barong",
+          artist: "Made Artawan",
+          community: "Bali Craft Painters",
+          tier: "Platinum",
+          price: 0.2,
+          supply: 3,
+          sold: 2,
+          emoji: "🦁",
+          category: "lukisan",
+          tags: ["bali", "topeng", "budaya"],
+        },
+      ];
+
+      const COMMUNITIES = [
+        {
+          name: "Jogja Fine Art Collective",
+          city: "Yogyakarta",
+          desc: "Komunitas seniman lukis tradisional dan kontemporer Yogyakarta. Fokus pada eksplorasi teknik cat minyak dan cat air.",
+          emoji: "🎨",
+          members: 324,
+          nfts: 89,
+          events: 12,
+          tags: ["lukisan", "cat minyak", "fine art"],
+          minPrice: 0.05,
+        },
+        {
+          name: "Bandung Mural Society",
+          city: "Bandung",
+          desc: "Kolektif seniman mural dan street art Bandung. Menghadirkan seni ke ruang publik sekaligus ke dunia digital.",
+          emoji: "🖌️",
+          members: 198,
+          nfts: 67,
+          events: 8,
+          tags: ["mural", "street art", "urban"],
+          minPrice: 0.04,
+        },
+        {
+          name: "Nusantara Digital Art",
+          city: "Jakarta",
+          desc: "Platform seniman digital yang mengeksplorasi identitas budaya Nusantara lewat medium digital.",
+          emoji: "🌺",
+          members: 512,
+          nfts: 134,
+          events: 20,
+          tags: ["digital", "nusantara", "kontemporer"],
+          minPrice: 0.06,
+        },
+        {
+          name: "Bali Craft Painters",
+          city: "Bali",
+          desc: "Komunitas pelukis tradisional Bali yang memadukan motif klasik dengan sentuhan kontemporer.",
+          emoji: "🪬",
+          members: 276,
+          nfts: 98,
+          events: 15,
+          tags: ["bali", "tradisional", "craft"],
+          minPrice: 0.07,
+        },
+        {
+          name: "Jakarta Street Art",
+          city: "Jakarta",
+          desc: "Komunitas urban artists Jakarta — graffiti, stencil, dan seni eksperimental.",
+          emoji: "🏙️",
+          members: 445,
+          nfts: 112,
+          events: 18,
+          tags: ["street art", "graffiti", "urban"],
+          minPrice: 0.03,
+        },
+        {
+          name: "Surabaya Watercolor Guild",
+          city: "Surabaya",
+          desc: "Persatuan seniman cat air Surabaya dengan program mentoring rutin dan pameran triwulan.",
+          emoji: "💧",
+          members: 156,
+          nfts: 45,
+          events: 6,
+          tags: ["cat air", "watercolor", "guild"],
+          minPrice: 0.04,
+        },
+      ];
+
+      const TIER_COLORS = {
+        Platinum: "tier-platinum",
+        Gold: "tier-gold",
+        Silver: "tier-silver",
+        Bronze: "tier-bronze",
+      };
+      const TIER_EMOJIS = {
+        Platinum: "💎",
+        Gold: "🥇",
+        Silver: "🥈",
+        Bronze: "🥉",
+      };
+
+      /* ── NAVIGATION ─────────────────────────────────────────────── */
+      function showPage(name) {
+        document
+          .querySelectorAll(".page")
+          .forEach((p) => p.classList.remove("active"));
+        document.getElementById("page-" + name).classList.add("active");
+        document
+          .querySelectorAll(".navbar-links a")
+          .forEach((a) => a.classList.remove("active"));
+        const links = document.querySelectorAll(".navbar-links a");
+        links.forEach((a) => {
+          if (a.getAttribute("onclick")?.includes("'" + name + "'"))
+            a.classList.add("active");
+        });
+        window.scrollTo({ top: 0, behavior: "smooth" });
+
+        if (name === "explore") renderExplore();
+        if (name === "communities") renderCommunities();
+        if (name === "home") {
+          renderFeaturedNFTs();
+          renderHomeCommunities();
+        }
+      }
+
+      /* ── WALLET ──────────────────────────────────────────────────── */
+      function connectWallet() {
+        const btn = document.getElementById("walletBtn");
+        if (walletConnected) {
+          walletConnected = false;
+          walletAddress = "";
+          btn.className = "wallet-btn";
+          btn.innerHTML = "🔗 Hubungkan Wallet";
+          showToast("Wallet terputus", "info");
+          return;
+        }
+        btn.innerHTML =
+          '<span class="spinner" style="width:14px;height:14px;border-width:2px;"></span> Menghubungkan...';
+        setTimeout(() => {
+          walletConnected = true;
+          walletAddress =
+            "0x" +
+            Math.random().toString(16).slice(2, 8).toUpperCase() +
+            "...F7A2";
+          btn.className = "wallet-btn connected";
+          btn.innerHTML = '<span class="dot"></span> ' + walletAddress;
+          showToast("Wallet berhasil terhubung!", "success");
+        }, 1500);
+      }
+
+      /* ── RENDER: FEATURED NFTs ───────────────────────────────────── */
+      function renderFeaturedNFTs() {
+        const container = document.getElementById("featured-nfts");
+        const featured = ARTWORKS.slice(0, 4);
+        container.innerHTML = featured.map((a) => nftCardHTML(a)).join("");
+      }
+
+      function renderHomeCommunities() {
+        const container = document.getElementById("home-communities");
+        container.innerHTML = COMMUNITIES.slice(0, 3)
+          .map((c) => communityCardHTML(c))
+          .join("");
+      }
+
+      /* ── RENDER: EXPLORE ─────────────────────────────────────────── */
+      function renderExplore() {
+        const cat = document.getElementById("filterCategory").value;
+        const tier = document.getElementById("filterTier").value;
+        const sort = document.getElementById("filterSort").value;
+
+        let items = [...ARTWORKS];
+        if (cat) items = items.filter((a) => a.category === cat);
+        if (tier) items = items.filter((a) => a.tier === tier);
+
+        if (sort === "price-asc") items.sort((a, b) => a.price - b.price);
+        else if (sort === "price-desc") items.sort((a, b) => b.price - a.price);
+        else if (sort === "popular") items.sort((a, b) => b.sold - a.sold);
+
+        const grid = document.getElementById("explore-grid");
+        grid.innerHTML = items.length
+          ? items.map((a) => nftCardHTML(a)).join("")
+          : '<p class="text-secondary text-sm" style="grid-column:1/-1;">Tidak ada NFT ditemukan.</p>';
+      }
+
+      /* ── NFT CARD HTML ───────────────────────────────────────────── */
+      function nftCardHTML(a) {
+        const pct = Math.round((a.sold / a.supply) * 100);
+        return `
+  <div class="nft-card-preview card-hover" onclick="openNFTModal('${a.id}')">
+    <div class="nft-img">
+      <div class="art-canvas">${a.emoji}</div>
+      <span class="nft-tier-badge ${TIER_COLORS[a.tier]}">${TIER_EMOJIS[a.tier]} ${a.tier}</span>
+      <span class="access-check">✓</span>
+    </div>
+    <div class="nft-card-body">
+      <div class="nft-card-title">${a.title}</div>
+      <div class="nft-card-artist">oleh ${a.artist}</div>
+      <div class="mt-8">
+        <div class="flex justify-between text-xs text-muted mb-4">
+          <span>${a.sold}/${a.supply} terjual</span><span>${pct}%</span>
+        </div>
+        <div class="progress"><div class="progress-fill" style="width:${pct}%"></div></div>
+      </div>
+    </div>
+    <div class="nft-card-footer">
+      <div class="nft-price">${a.price} MATIC</div>
+      <div class="nft-holders">${a.sold} holders</div>
+    </div>
+  </div>`;
+      }
+
+      /* ── NFT MODAL ───────────────────────────────────────────────── */
+      function openNFTModal(id) {
+        const a = ARTWORKS.find((x) => x.id === id);
+        if (!a) return;
+        document.getElementById("modal-nft-title").textContent = a.title;
+        const pct = Math.round((a.sold / a.supply) * 100);
+
+        document.getElementById("modal-nft-content").innerHTML = `
+    <div style="background:var(--bg-raised);border-radius:var(--radius-lg);padding:40px;text-align:center;margin-bottom:20px;font-size:80px;">${a.emoji}</div>
+    <div class="flex justify-between items-center mb-16">
+      <div>
+        <p class="text-secondary text-sm">oleh <span style="color:var(--teal-400);">${a.artist}</span></p>
+        <p class="text-secondary text-sm mt-4">${a.community}</p>
+      </div>
+      <span class="badge ${a.tier === "Gold" ? "badge-amber" : a.tier === "Platinum" ? "badge-purple" : "badge-gray"}">${TIER_EMOJIS[a.tier]} ${a.tier}</span>
+    </div>
+    <div class="divider"></div>
+    <div class="grid-2 gap-16 mb-20">
+      <div><p class="text-xs text-muted">Harga Mint</p><p class="font-semibold text-teal mt-4" style="font-size:22px;">${a.price} MATIC</p></div>
+      <div><p class="text-xs text-muted">Supply</p><p class="font-semibold mt-4" style="font-size:22px;">${a.sold}/${a.supply}</p></div>
+    </div>
+    <div class="mb-20">
+      <div class="flex justify-between text-xs text-muted mb-6"><span>Terjual</span><span>${pct}%</span></div>
+      <div class="progress" style="height:8px;"><div class="progress-fill" style="width:${pct}%"></div></div>
+    </div>
+    <div class="card p-16 mb-16" style="background:rgba(29,158,117,0.05);border-color:rgba(29,158,117,0.2);">
+      <p class="text-sm font-medium mb-8">✨ Hak Akses Termasuk</p>
+      <div class="flex-col gap-6">
+        <div class="tier-feature"><span class="check">✓</span> Akses komunitas ${a.community}</div>
+        <div class="tier-feature"><span class="check">✓</span> Channel Discord eksklusif</div>
+        <div class="tier-feature"><span class="check">✓</span> Event & pameran ${a.tier === "Gold" || a.tier === "Platinum" ? "bulanan" : "tahunan"}</div>
+        ${a.tier === "Platinum" ? '<div class="tier-feature"><span class="check">✓</span> Mentoring 1-on-1 dengan seniman</div>' : ""}
+        ${a.tier === "Bronze" ? '<div class="tier-feature locked"><span class="x">✗</span> Workshop (perlu tier Silver+)</div>' : ""}
+      </div>
+    </div>
+    <div class="token-id text-xs text-muted mb-16" style="font-family:monospace;">Token ID: ${a.id}</div>
+    <button class="btn btn-primary btn-full btn-lg" onclick="mintFromModal('${a.id}')">
+      🛒 Mint Kartu Akses — ${a.price} MATIC
+    </button>`;
+
+        openModal("nft-modal");
+      }
+
+      function mintFromModal(id) {
+        closeModal("nft-modal");
+        if (!walletConnected) {
+          showToast("Hubungkan wallet terlebih dahulu!", "error");
+          connectWallet();
+          return;
+        }
+        showToast("Memproses transaksi...", "info");
+        setTimeout(
+          () => showToast("NFT berhasil di-mint! 🎉", "success"),
+          2000,
+        );
+      }
+
+      /* ── RENDER: COMMUNITIES ─────────────────────────────────────── */
+      function renderCommunities() {
+        document.getElementById("communities-grid").innerHTML = COMMUNITIES.map(
+          (c) => communityCardHTML(c),
+        ).join("");
+      }
+
+      function communityCardHTML(c) {
+        return `
+  <div class="community-card" onclick="openCommunityModal('${c.name}')">
+    <div class="community-cover" style="background:var(--bg-raised);">${c.emoji}</div>
+    <h3 class="font-medium" style="font-size:15px;">${c.name}</h3>
+    <p class="text-secondary text-sm mt-4" style="line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">${c.desc}</p>
+    <div class="community-meta">
+      <div class="community-stat">📍 <span>${c.city}</span></div>
+      <div class="community-stat">👥 <span>${c.members}</span> anggota</div>
+      <div class="community-stat">🖼️ <span>${c.nfts}</span> NFT</div>
+    </div>
+    <div class="community-tags">
+      ${c.tags.map((t) => `<span class="badge badge-teal">${t}</span>`).join("")}
+    </div>
+  </div>`;
+      }
+
+      function openCommunityModal(name) {
+        const c = COMMUNITIES.find((x) => x.name === name);
+        if (!c) return;
+        document.getElementById("modal-community-title").textContent =
+          c.emoji + " " + c.name;
+        document.getElementById("modal-community-content").innerHTML = `
+    <div style="background:var(--bg-raised);border-radius:var(--radius-md);padding:32px;text-align:center;font-size:56px;margin-bottom:20px;">${c.emoji}</div>
+    <p class="text-secondary text-sm mb-20" style="line-height:1.7;">${c.desc}</p>
+    <div class="grid-3 gap-12 mb-20">
+      <div class="stat-card text-center">
+        <div class="stat-label">Anggota</div>
+        <div class="stat-value">${c.members}</div>
+      </div>
+      <div class="stat-card text-center">
+        <div class="stat-label">NFT Aktif</div>
+        <div class="stat-value">${c.nfts}</div>
+      </div>
+      <div class="stat-card text-center">
+        <div class="stat-label">Event</div>
+        <div class="stat-value">${c.events}</div>
+      </div>
+    </div>
+    <div class="card p-16 mb-16" style="background:rgba(29,158,117,0.05);border-color:rgba(29,158,117,0.2);">
+      <p class="text-sm font-medium mb-12">🎫 Cara Bergabung</p>
+      <p class="text-secondary text-sm">Mint NFT dengan harga mulai <strong class="text-teal">${c.minPrice} MATIC</strong> untuk mendapatkan akses ke komunitas ini. Tier yang berbeda memberikan keistimewaan yang berbeda.</p>
+    </div>
+    <div class="community-tags mb-20">${c.tags.map((t) => `<span class="badge badge-teal">${t}</span>`).join("")}</div>
+    <button class="btn btn-primary btn-full" onclick="closeModal('community-modal'); showPage('explore');">
+      🔍 Lihat NFT Komunitas Ini
+    </button>`;
+        openModal("community-modal");
+      }
+
+      /* ── CREATE COMMUNITY ────────────────────────────────────────── */
+      function openCreateCommunityModal() {
+        if (!walletConnected) {
+          showToast("Hubungkan wallet dulu!", "error");
+          return;
+        }
+        openModal("create-community-modal");
+      }
+      function createCommunity() {
+        const name = document.getElementById("cc-name").value.trim();
+        const city = document.getElementById("cc-city").value.trim();
+        const emoji = document.getElementById("cc-icon").value || "🎨";
+        if (!name) {
+          showToast("Nama komunitas wajib diisi", "error");
+          return;
+        }
+        COMMUNITIES.push({
+          name,
+          city: city || "Indonesia",
+          desc:
+            document.getElementById("cc-desc").value ||
+            "Komunitas seni baru di Canvara.",
+          emoji,
+          members: 1,
+          nfts: 0,
+          events: 0,
+          tags: ["baru"],
+          minPrice:
+            parseFloat(document.getElementById("cc-price").value) || 0.05,
+        });
+        closeModal("create-community-modal");
+        renderCommunities();
+        showToast("Komunitas berhasil dibuat! 🎉", "success");
+      }
+
+      /* ── MINT STEPS ──────────────────────────────────────────────── */
+      function goMintStep(n) {
+        // Validate
+        if (n === 3) {
+          if (!document.getElementById("nft-title").value.trim()) {
+            showToast("Judul karya wajib diisi!", "error");
+            return;
+          }
+          if (!document.getElementById("nft-price").value) {
+            showToast("Harga mint wajib diisi!", "error");
+            return;
+          }
+        }
+        if (n === 4) {
+          if (!document.getElementById("nft-community").value) {
+            showToast("Pilih komunitas terlebih dahulu!", "error");
+            return;
+          }
+          if (!selectedTier) {
+            showToast("Pilih tier keanggotaan!", "error");
+            return;
+          }
+          renderMintSummary();
+        }
+
+        for (let i = 1; i <= 4; i++) {
+          const el = document.getElementById("mint-step-" + i);
+          if (el) el.classList.toggle("hidden", i !== n);
+          const stepEl = document.getElementById("step-" + i);
+          if (stepEl) {
+            stepEl.classList.remove("active", "done");
+            if (i === n) stepEl.classList.add("active");
+            else if (i < n) stepEl.classList.add("done");
+          }
+        }
+        mintStep = n;
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function renderMintSummary() {
+        const title = document.getElementById("nft-title").value;
+        const community = document.getElementById("nft-community").value;
+        const price = document.getElementById("nft-price").value;
+        const supply = document.getElementById("nft-supply").value || "1";
+        const royalty = document.getElementById("nft-royalty").value;
+        const benefits = [];
+        if (document.getElementById("benefit-event").checked)
+          benefits.push("Event fisik");
+        if (document.getElementById("benefit-discord").checked)
+          benefits.push("Discord eksklusif");
+        if (document.getElementById("benefit-download").checked)
+          benefits.push("Download HQ");
+        if (document.getElementById("benefit-physical").checked)
+          benefits.push("Print fisik");
+        if (document.getElementById("benefit-mentoring").checked)
+          benefits.push("Mentoring 1-on-1");
+
+        document.getElementById("mint-summary").innerHTML = `
+    <h4 class="mb-16">📋 Ringkasan NFT</h4>
+    <div class="flex-col gap-12">
+      ${row("🎨 Judul", title || "(belum diisi)")}
+      ${row("🏛️ Komunitas", community)}
+      ${row("🎖️ Tier", TIER_EMOJIS[selectedTier] + " " + selectedTier)}
+      ${row("💰 Harga", price + " MATIC")}
+      ${row("📦 Supply", supply + " token")}
+      ${row("💸 Royalti", royalty + "% per resale")}
+      ${benefits.length ? row("✨ Benefit", benefits.join(", ")) : ""}
+    </div>`;
+      }
+      function row(label, value) {
+        return `<div class="flex justify-between items-center py-8" style="border-bottom:1px solid var(--border);">
+    <span class="text-secondary text-sm">${label}</span>
+    <span class="text-sm font-medium">${value}</span>
+  </div>`;
+      }
+
+      function selectTier(tier) {
+        selectedTier = tier;
+        document.querySelectorAll('[id^="tier-"]').forEach((el) => {
+          el.classList.remove("featured");
+          el.style.borderColor = "";
+        });
+        const el = document.getElementById("tier-" + tier);
+        if (el) {
+          el.classList.add("featured");
+          el.style.borderColor = "rgba(29,158,117,0.6)";
+        }
+        document.getElementById("selected-tier").value = tier;
+        updateTierPreview();
+        showToast("Tier " + tier + " dipilih", "info");
+      }
+
+      function updateTierPreview() {
+        const community = document.getElementById("nft-community").value;
+        const title = document.getElementById("nft-title")?.value || "";
+        if (!community || !selectedTier) return;
+
+        document
+          .getElementById("card-preview-section")
+          .classList.remove("hidden");
+        const id =
+          "CVR-" +
+          new Date().getFullYear() +
+          "-" +
+          Math.floor(Math.random() * 9000 + 1000);
+        document.getElementById("prev-title").textContent =
+          title || "Judul Karya";
+        document.getElementById("prev-community").textContent = community;
+        document.getElementById("prev-id").textContent =
+          "ID: #" + id + " · Diterbitkan via Canvara";
+        document.getElementById("prev-tier").textContent =
+          selectedTier.toUpperCase();
+      }
+
+      /* ── EXECUTE MINT ────────────────────────────────────────────── */
+      function executeMint() {
+        if (!walletConnected) {
+          showToast("Hubungkan wallet dulu!", "error");
+          connectWallet();
+          return;
+        }
+        const btn = document.getElementById("mintBtn");
+        btn.disabled = true;
+        btn.innerHTML =
+          '<span class="spinner" style="width:16px;height:16px;border-width:2px;"></span> Memproses...';
+        showToast("Transaksi dikirim ke blockchain...", "info");
+
+        setTimeout(() => {
+          btn.innerHTML = "⛓️ Mint NFT Sekarang";
+          btn.disabled = false;
+          showToast("🎉 NFT berhasil di-mint!", "success");
+          const title = document.getElementById("nft-title").value;
+          const newNFT = {
+            id:
+              "CVR-" +
+              new Date().getFullYear() +
+              "-" +
+              (ARTWORKS.length + 1).toString().padStart(3, "0"),
+            title: title || "NFT Baru",
+            artist: walletAddress || "Seniman Baru",
+            community: document.getElementById("nft-community").value,
+            tier: selectedTier || "Bronze",
+            price:
+              parseFloat(document.getElementById("nft-price").value) || 0.05,
+            supply: parseInt(document.getElementById("nft-supply").value) || 1,
+            sold: 0,
+            emoji: "🖼️",
+            category: "lukisan",
+            tags: ["baru"],
+          };
+          ARTWORKS.unshift(newNFT);
+          setTimeout(() => {
+            showPage("explore");
+            showToast("NFT kamu kini tampil di marketplace!", "success");
+          }, 800);
+        }, 2500);
+      }
+
+      /* ── UPLOAD ──────────────────────────────────────────────────── */
+      function triggerUpload() {
+        document.getElementById("fileInput").click();
+      }
+      function handleFileSelect(input) {
+        if (input.files && input.files[0]) {
+          uploadedFile = input.files[0];
+          showUploadPreview(uploadedFile.name);
+        }
+      }
+      function handleDrop(e) {
+        e.preventDefault();
+        document.getElementById("dropzone").classList.remove("drag-over");
+        const file = e.dataTransfer.files[0];
+        if (file && file.type.startsWith("image/")) {
+          uploadedFile = file;
+          showUploadPreview(file.name);
+        } else {
+          showToast("Hanya file gambar yang diterima", "error");
+        }
+      }
+      function showUploadPreview(name) {
+        document.getElementById("dropzone-content").classList.add("hidden");
+        document.getElementById("dropzone-preview").classList.remove("hidden");
+        document.getElementById("preview-filename").textContent = name;
+        showToast("File berhasil dipilih: " + name, "success");
+      }
+
+      /* ── VERIFY ──────────────────────────────────────────────────── */
+      function switchVerifyTab(tab, btn) {
+        document
+          .querySelectorAll(
+            '[id^="verify-"]:not(#verify-result):not(#verify-history)',
+          )
+          .forEach((el) => el.classList.remove("active"));
+        document
+          .querySelectorAll(".tab-btn")
+          .forEach((b) => b.classList.remove("active"));
+        document.getElementById("verify-" + tab).classList.add("active");
+        btn.classList.add("active");
+      }
+
+      function verifyNFT(type) {
+        const resultEl = document.getElementById("verify-result");
+        resultEl.classList.remove("hidden");
+        resultEl.innerHTML = `<div class="verify-result text-center"><div style="font-size:32px;">⏳</div><p class="font-medium mt-12">Memverifikasi...</p></div>`;
+
+        setTimeout(() => {
+          const isValid = Math.random() > 0.3;
+          const tokenId =
+            type === "token"
+              ? document.getElementById("input-token-id").value ||
+                "CVR-2024-001847"
+              : "CVR-2024-00" + Math.floor(Math.random() * 9000 + 1000);
+
+          const matched =
+            ARTWORKS.find((a) => a.id === tokenId) ||
+            ARTWORKS[Math.floor(Math.random() * ARTWORKS.length)];
+
+          if (isValid) {
+            resultEl.innerHTML = `
+        <div class="verify-result success">
+          <div class="verify-icon">✅</div>
+          <h3 class="text-teal">Akses Terverifikasi!</h3>
+          <p class="text-secondary text-sm mt-8">NFT valid dan aktif di blockchain</p>
+          <div class="access-card mt-20" style="text-align:left;">
+            <div class="access-card-title">KARTU AKSES NFT · CANVARA</div>
+            <div class="access-card-art">${matched.emoji}</div>
+            <div class="access-card-name">${matched.title}</div>
+            <div class="access-card-community">${matched.community}</div>
+            <div class="access-card-id">ID: ${tokenId} · oleh ${matched.artist}</div>
+            <div class="access-card-badge">${matched.tier.toUpperCase()}</div>
+          </div>
+          <div class="flex-col gap-8 mt-20 text-sm" style="text-align:left;">
+            <div class="tier-feature"><span class="check">✓</span> Akses ke ${matched.community}</div>
+            <div class="tier-feature"><span class="check">✓</span> Channel Discord eksklusif</div>
+            <div class="tier-feature"><span class="check">✓</span> Status: <strong class="text-teal">AKTIF</strong></div>
+          </div>
+        </div>`;
+            addVerifyHistory(tokenId, matched, true);
+            showToast("Akses terverifikasi!", "success");
+          } else {
+            resultEl.innerHTML = `
+        <div class="verify-result error">
+          <div class="verify-icon">❌</div>
+          <h3 style="color:#f87171;">Akses Ditolak</h3>
+          <p class="text-secondary text-sm mt-8">Token ID tidak ditemukan atau NFT tidak aktif</p>
+          <p class="text-secondary text-sm mt-16">Pastikan Token ID benar atau wallet memiliki NFT yang valid.</p>
+        </div>`;
+            addVerifyHistory(tokenId, null, false);
+            showToast("Token tidak valid", "error");
+          }
+        }, 1500);
+      }
+
+      function simulateQRScan() {
+        const randomNFT = ARTWORKS[Math.floor(Math.random() * ARTWORKS.length)];
+        document.getElementById("input-token-id").value = randomNFT.id;
+        document.querySelectorAll(".tab-btn")[0].click();
+        showToast("QR berhasil discan: " + randomNFT.id, "info");
+        setTimeout(() => verifyNFT("token"), 300);
+      }
+
+      function addVerifyHistory(tokenId, nft, success) {
+        const now = new Date().toLocaleTimeString("id-ID");
+        verifyHistory.unshift({ tokenId, nft, success, time: now });
+        if (verifyHistory.length > 5) verifyHistory.pop();
+        const container = document.getElementById("verify-history");
+        container.innerHTML = verifyHistory
+          .map(
+            (h) => `
+    <div class="card p-16 flex items-center gap-12">
+      <span style="font-size:20px;">${h.success ? "✅" : "❌"}</span>
+      <div class="flex-col gap-2">
+        <span class="text-sm font-medium" style="font-family:monospace;">${h.tokenId}</span>
+        <span class="text-xs text-muted">${h.nft ? h.nft.community : "Token tidak valid"} · ${h.time}</span>
+      </div>
+      <span class="badge ${h.success ? "badge-teal" : "badge-red"}" style="margin-left:auto;">${h.success ? "Valid" : "Invalid"}</span>
+    </div>`,
+          )
+          .join("");
+      }
+
+      /* ── MODAL HELPERS ───────────────────────────────────────────── */
+      function openModal(id) {
+        document.getElementById(id).classList.add("active");
+        document.body.style.overflow = "hidden";
+      }
+      function closeModal(id) {
+        document.getElementById(id).classList.remove("active");
+        document.body.style.overflow = "";
+      }
+      document.querySelectorAll(".modal-overlay").forEach((overlay) => {
+        overlay.addEventListener("click", (e) => {
+          if (e.target === overlay) closeModal(overlay.id);
+        });
+      });
+
+      /* ── TOAST ───────────────────────────────────────────────────── */
+      function showToast(msg, type = "info") {
+        const icons = { success: "✅", error: "❌", info: "ℹ️", warning: "⚠️" };
+        const container = document.getElementById("toast-container");
+        const toast = document.createElement("div");
+        toast.className = "toast " + type;
+        toast.innerHTML = `<span class="toast-icon">${icons[type] || "ℹ️"}</span><span>${msg}</span><span class="toast-close" onclick="this.parentElement.remove()">×</span>`;
+        container.appendChild(toast);
+        setTimeout(() => {
+          if (toast.parentElement) toast.remove();
+        }, 4000);
+      }
+
+      /* ── INIT ────────────────────────────────────────────────────── */
+      renderFeaturedNFTs();
+      renderHomeCommunities();
+    </script>
+  </body>
+</html>
